@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="36" viewBox="0 0 1200 36">
+  <defs>
+    <linearGradient id="skyLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+      <stop offset="22%" stop-color="#38bdf8" stop-opacity="0.6" />
+      <stop offset="50%" stop-color="#c4b5fd" stop-opacity="1" />
+      <stop offset="78%" stop-color="#38bdf8" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-200%" width="200%" height="500%">
+      <feGaussianBlur stdDeviation="2.8" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="30" y="17" width="1140" height="2" rx="1" fill="url(#skyLine)" />
+  <!-- Drifting tiny cloud pulse -->
+  <g transform="translate(600, 18)">
+    <animateTransform attributeName="transform" type="translate" values="180,18; 1020,18; 180,18" dur="10s" repeatCount="indefinite" />
+    <path d="M-16,4 C-16,-3 -10,-8 -3,-7 C0,-13 9,-14 14,-8 C20,-8 23,-2 19,4 Z" fill="#e0f2fe" opacity="0.9" filter="url(#glow)" />
+  </g>
+  <circle cx="600" cy="18" r="4.5" fill="#bae6fd" filter="url(#glow)">
+    <animate attributeName="r" values="3.5;6;3.5" dur="2.8s" repeatCount="indefinite" />
+  </circle>
+</svg>

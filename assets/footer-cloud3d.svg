@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="170" viewBox="0 0 1200 170">
+  <defs>
+    <linearGradient id="footSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117" />
+      <stop offset="45%" stop-color="#112b54" />
+      <stop offset="100%" stop-color="#1e4e7f" />
+    </linearGradient>
+    <linearGradient id="footCloud" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.88" />
+    </linearGradient>
+    <linearGradient id="footGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#a78bfa" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <clipPath id="fc">
+      <rect width="1200" height="170" rx="20" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#fc)">
+    <rect width="1200" height="170" fill="url(#footSky)" />
+    <!-- Drifting billowing footer cloud sea -->
+    <g opacity="0.65">
+      <animateTransform attributeName="transform" type="translate" values="0,0; 24,0; 0,0" dur="16s" repeatCount="indefinite" />
+      <circle cx="90" cy="156" r="64" fill="url(#footCloud)" />
+      <circle cx="220" cy="148" r="76" fill="url(#footCloud)" />
+      <circle cx="380" cy="160" r="66" fill="url(#footCloud)" />
+      <circle cx="560" cy="150" r="74" fill="url(#footCloud)" />
+      <circle cx="740" cy="158" r="68" fill="url(#footCloud)" />
+      <circle cx="920" cy="146" r="78" fill="url(#footCloud)" />
+      <circle cx="1100" cy="154" r="72" fill="url(#footCloud)" />
+    </g>
+    <text x="600" y="68" text-anchor="middle" font-family="Consolas, monospace" font-size="20" font-weight="800" fill="#f0f9ff" letter-spacing="1.4">HEAD IN THE CLOUDS. CODE IN PRODUCTION.</text>
+    <text x="600" y="99" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="14" fill="#bae6fd">Crafted by Ishaan Srivastava (@ishaann26) · Drop a ⭐ if this inspired your next build</text>
+    <rect x="0" y="166" width="1200" height="4" fill="url(#footGlow)" />
+    <rect x="1" y="1" width="1198" height="168" rx="20" fill="none" stroke="#bae6fd" stroke-width="1" stroke-opacity="0.22" />
+  </g>
+</svg>

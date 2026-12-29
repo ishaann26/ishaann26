@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLOUD RUNNER 3D — @ishaann26</title>
+  <style>
+    :root {
+      --bg: #050b1e;
+      --sky: #38bdf8;
+      --aurora: #a78bfa;
+      --cloud: #f0f9ff;
+      --muted: #93b4d8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(56,189,248,.2), transparent 44%),
+        radial-gradient(circle at 82% 75%, rgba(167,139,250,.22), transparent 44%),
+        linear-gradient(180deg, #050b1e 0%, #0b1f44 55%, #163d6b 100%);
+      color: var(--cloud);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      user-select: none;
+    }
+    .glass {
+      width: 100%;
+      max-width: 840px;
+      background: rgba(11, 27, 54, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(186,230,253,.28);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 30px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.15);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 1.28rem;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #f0f9ff, #7dd3fc, #c4b5fd);
+      -webkit-background-clip: text;
+      color: transparent;
+      font-weight: 800;
+    }
+    .hud {
+      display: flex;
+      gap: 10px;
+      font-family: Consolas, monospace;
+      font-size: .88rem;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(5,11,30,.55);
+      border: 1px solid rgba(125,211,252,.32);
+    }
+    .pill strong { color: var(--sky); }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 16px;
+      border: 1px solid rgba(186,230,253,.24);
+      cursor: pointer;
+    }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    a { color: #7dd3fc; text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+    kbd {
+      background: rgba(5,11,30,.65);
+      border: 1px solid rgba(125,211,252,.35);
+      border-radius: 6px;
+      padding: 2px 7px;
+      color: #e0f2fe;
+      font-family: Consolas, monospace;
+      font-size: .8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="glass">
+    <header>
+      <h1>☁️ CLOUD RUNNER 3D</h1>
+      <div class="hud">
+        <span class="pill">ALT <strong id="score">0</strong>m</span>
+        <span class="pill">COMMITS <strong id="commits">0</strong></span>
+        <span class="pill">BEST <strong id="best">0</strong>m</span>
+      </div>
+    </header>
+    <canvas id="game" width="800" height="310"></canvas>
+    <footer>
+      <div><kbd>SPACE</kbd> / <kbd>↑</kbd> / Tap to jump (double-jump enabled) · Dodge storm clouds &amp; grab sky commits!</div>
+      <div><a href="https://github.com/ishaann26">← Back to @ishaann26</a></div>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const commitsEl = document.getElementById('commits');
+    const bestEl = document.getElementById('best');
+
+    const GROUND_Y = 248;
+    const BEST_KEY = 'ishaann26_cloudrunner3d_best';
+    let best = Number(localStorage.getItem(BEST_KEY) || 0);
+    bestEl.textContent = best;
+
+    let state = 'idle'; // idle | running | over
+    let score = 0;
+    let commits = 0;
+    let speed = 5.4;
+    let frame = 0;
+    let spawnTimer = 64;
+    let commitTimer = 85;
+    let obstacles = [];
+    let pickups = [];
+    let particles = [];
+
+    // 3 parallax cloud layers
+    const stars = Array.from({ length: 42 }, () => ({
+      x: Math.random() * 800,
+      y: Math.random() * 170,
+      r: 0.7 + Math.random() * 1.4,
+      p: Math.random() * Math.PI * 2
+    }));
+
+    const clouds = [
+      ...Array.from({ length: 5 }, (_, i) => ({ layer: 0, x: i * 195 + 30, y: 155 + (i % 2) * 28, s: 1.05, spd: 0.45 })),
+      ...Array.from({ length: 5 }, (_, i) => ({ layer: 1, x: i * 185 + 60, y: 204 + (i % 2) * 18, s: 1.28, spd: 0.95 })),
+      ...Array.from({ length: 6 }, (_, i) => ({ layer: 2, x: i * 155, y: 266, s: 1.45, spd: 1.8 }))
+    ];
+
+    const player = { x: 96, y: GROUND_Y - 36, w: 34, h: 32, vy: 0, jumps: 0 };
+
+    function reset() {
+      score = 0; commits = 0; speed = 5.4; frame = 0;
+      spawnTimer = 60; commitTimer = 78;
+      obstacles = []; pickups = []; particles = [];
+      player.y = GROUND_Y - player.h; player.vy = 0; player.jumps = 0;
+      state = 'running';
+      scoreEl.textContent = 0;
+      commitsEl.textContent = 0;
+    }
+
+    function burst(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 6.5,
+          vy: (Math.random() - 0.7) * 6.5,
+          life: 24 + Math.random() * 16,
+          r: 2 + Math.random() * 3,
+          color
+        });
+      }
+    }
+
+    function chime(freq, dur = 0.08) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ac = new AC();
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = 'sine';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.05, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+        o.connect(g); g.connect(ac.destination);
+        o.start(); o.stop(ac.currentTime + dur);
+      } catch {}
+    }
+
+    function jump() {
+      if (state === 'idle' || state === 'over') {
+        reset(); chime(494, 0.1); return;
+      }
+      if (player.jumps < 2) {
+        player.vy = player.jumps === 0 ? -12.1 : -10.5;
+        player.jumps++;
+        burst(player.x + 14, player.y + player.h, '#e0f2fe', 7);
+        chime(player.jumps === 1 ? 587 : 784, 0.07);
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) {
+        e.preventDefault(); jump();
+      }
+    });
+    canvas.addEventListener('pointerdown', jump);
+
+    function drawCloudPuff(x, y, s, topColor, bottomColor, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      const grad = ctx.createLinearGradient(0, -28, 0, 22);
+      grad.addColorStop(0, topColor);
+      grad.addColorStop(1, bottomColor);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(-26, 0, 18, 0, Math.PI * 2);
+      ctx.arc(-6, -12, 24, 0, Math.PI * 2);
+      ctx.arc(20, -4, 20, 0, Math.PI * 2);
+      ctx.arc(38, 4, 14, 0, Math.PI * 2);
+      ctx.rect(-32, 0, 74, 18);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSky() {
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      skyGrad.addColorStop(0, '#050b1e');
+      skyGrad.addColorStop(0.5, '#0d2654');
+      skyGrad.addColorStop(0.84, '#1b4f82');
+      skyGrad.addColorStop(1, '#2d72a6');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Moon halo
+      const mg = ctx.createRadialGradient(640, 78, 12, 640, 78, 110);
+      mg.addColorStop(0, 'rgba(240,249,255,0.92)');
+      mg.addColorStop(0.28, 'rgba(186,230,253,0.45)');
+      mg.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(640, 78, 110, 0, Math.PI * 2); ctx.fill();
+
+      // Twinkling stars
+      for (const st of stars) {
+        const a = 0.35 + 0.55 * Math.sin(frame * 0.04 + st.p);
+        ctx.fillStyle = `rgba(240,249,255,${a.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Parallax clouds
+      for (const c of clouds) {
+        c.x -= c.spd * (state === 'running' ? speed * 0.28 : 0.45);
+        if (c.x < -120) c.x = canvas.width + 120;
+        if (c.layer === 0) drawCloudPuff(c.x, c.y, c.s, '#e0f2fe', '#3b82a6', 0.38);
+        else if (c.layer === 1) drawCloudPuff(c.x, c.y, c.s, '#f0f9ff', '#2563a6', 0.65);
+        else drawCloudPuff(c.x, c.y, c.s, '#ffffff', '#60a5fa', 0.94);
+      }
+
+      // Soft horizon deck
+      const deckGrad = ctx.createLinearGradient(0, GROUND_Y - 2, 0, canvas.height);
+      deckGrad.addColorStop(0, 'rgba(240,249,255,0.92)');
+      deckGrad.addColorStop(0.35, 'rgba(125,211,252,0.75)');
+      deckGrad.addColorStop(1, 'rgba(30,58,138,0.9)');
+      ctx.fillStyle = deckGrad;
+      ctx.fillRect(0, GROUND_Y, canvas.width, 4);
+    }
+
+    function drawPlayer() {
+      ctx.save();
+      const tilt = Math.max(-0.28, Math.min(0.28, player.vy * 0.026));
+      ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
+      ctx.rotate(tilt);
+
+      // 3D isometric cyber-cloud glider/cube
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 16;
+
+      // Top face
+      ctx.fillStyle = '#f0f9ff';
+      ctx.beginPath();
+      ctx.moveTo(0, -16); ctx.lineTo(18, -6); ctx.lineTo(0, 4); ctx.lineTo(-18, -6); ctx.closePath();
+      ctx.fill();
+      // Left face
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(-18, -6); ctx.lineTo(0, 4); ctx.lineTo(0, 16); ctx.lineTo(-18, 6); ctx.closePath();
+      ctx.fill();
+      // Right face
+      ctx.fillStyle = '#a78bfa';
+      ctx.beginPath();
+      ctx.moveTo(18, -6); ctx.lineTo(0, 4); ctx.lineTo(0, 16); ctx.lineTo(18, 6); ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function update() {
+      frame++;
+      if (state === 'running') {
+        speed = Math.min(12.4, 5.4 + score * 0.004);
+        score += 0.3;
+        const intScore = Math.floor(score);
+        scoreEl.textContent = intScore;
+
+        player.vy += 0.6;
+        player.y += player.vy;
+        if (player.y >= GROUND_Y - player.h) {
+          player.y = GROUND_Y - player.h;
+          player.vy = 0;
+          player.jumps = 0;
+        } else if (frame % 2 === 0) {
+          particles.push({ x: player.x + 2, y: player.y + 18, vx: -2.2, vy: 0.4, life: 14, r: 3, color: '#bae6fd' });
+        }
+
+        spawnTimer--;
+        if (spawnTimer <= 0) {
+          const tall = Math.random() > 0.48;
+          obstacles.push({ x: canvas.width + 30, w: tall ? 48 : 40, h: tall ? 42 : 30, label: Math.random() > 0.5 ? '404' : 'BUG' });
+          spawnTimer = Math.max(48, 100 - speed * 4) + Math.random() * 28;
+        }
+
+        commitTimer--;
+        if (commitTimer <= 0) {
+          pickups.push({ x: canvas.width + 20, y: GROUND_Y - 62 - Math.random() * 94, s: 18 });
+          commitTimer = 82 + Math.random() * 70;
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.x -= speed;
+          const oy = GROUND_Y - o.h;
+          if (
+            player.x + 6 < o.x + o.w - 6 &&
+            player.x + player.w - 6 > o.x + 6 &&
+            player.y + 6 < oy + o.h &&
+            player.y + player.h - 4 > oy + 4
+          ) {
+            state = 'over';
+            burst(player.x + 16, player.y + 16, '#f43f5e', 24);
+            chime(180, 0.24);
+            if (intScore > best) {
+              best = intScore;
+              localStorage.setItem(BEST_KEY, String(best));
+              bestEl.textContent = best;
+            }
+          }
+          if (o.x + o.w < -20) obstacles.splice(i, 1);
+        }
+
+        for (let i = pickups.length - 1; i >= 0; i--) {
+          const p = pickups[i];
+          p.x -= speed;
+          if (
+            player.x < p.x + p.s && player.x + player.w > p.x &&
+            player.y < p.y + p.s && player.y + player.h > p.y
+          ) {
+            commits++; score += 30;
+            commitsEl.textContent = commits;
+            burst(p.x + 9, p.y + 9, '#7dd3fc', 14);
+            chime(880, 0.08);
+            pickups.splice(i, 1); continue;
+          }
+          if (p.x + p.s < -10) pickups.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function draw() {
+      drawSky();
+
+      // Storm-cloud obstacles
+      for (const o of obstacles) {
+        const oy = GROUND_Y - o.h;
+        drawCloudPuff(o.x + o.w / 2, oy + o.h / 2 + 2, o.h / 34, '#fda4af', '#4c0519', 0.96);
+        ctx.fillStyle = '#fff1f2';
+        ctx.font = 'bold 11px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(o.label, o.x + o.w / 2, oy + o.h / 2 + 6);
+      }
+
+      // Glowing 3D diamond sky commits
+      for (const p of pickups) {
+        ctx.save();
+        ctx.translate(p.x + 9, p.y + 9 + Math.sin(frame * 0.1 + p.x) * 3);
+        ctx.shadowColor = '#7dd3fc';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#7dd3fc';
+        ctx.beginPath();
+        ctx.moveTo(0, -10); ctx.lineTo(10, 0); ctx.lineTo(0, 10); ctx.lineTo(-10, 0); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#f0f9ff';
+        ctx.beginPath(); ctx.arc(0, -2, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      drawPlayer();
+
+      for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / 30);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (state === 'idle' || state === 'over') {
+        ctx.fillStyle = 'rgba(5,11,30,0.52)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = state === 'over' ? '#fda4af' : '#f0f9ff';
+        ctx.font = 'bold 28px Consolas, monospace';
+        ctx.fillText(
+          state === 'over' ? 'STORM HIT — FLY AGAIN?' : 'PRESS SPACE / TAP TO TAKE OFF',
+          canvas.width / 2, canvas.height / 2 - 10
+        );
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = '15px Segoe UI, sans-serif';
+        ctx.fillText(
+          state === 'over'
+            ? `Altitude: ${Math.floor(score)}m · Commits: ${commits} · Double-jump to clear tall storms!`
+            : 'Soar across twilight clouds, dodge 404 storm bugs & collect sky commits.',
+          canvas.width / 2, canvas.height / 2 + 24
+        );
+      }
+    }
+
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    loop();
+  </script>
+</body>
+</html>

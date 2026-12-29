@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="250" viewBox="0 0 1200 250">
+  <defs>
+    <linearGradient id="cwBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071124" />
+      <stop offset="50%" stop-color="#0c1f3d" />
+      <stop offset="100%" stop-color="#10254a" />
+    </linearGradient>
+
+    <radialGradient id="cwGlow1" cx="20%" cy="40%" r="42%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#071124" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cwGlow2" cx="80%" cy="45%" r="40%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#071124" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="islandTop1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <linearGradient id="islandTop2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ede9fe" />
+      <stop offset="100%" stop-color="#818cf8" />
+    </linearGradient>
+    <linearGradient id="islandTop3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d1fae5" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+    <linearGradient id="islandTop4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+
+    <linearGradient id="beam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.2" />
+      <stop offset="50%" stop-color="#c4b5fd" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.2" />
+    </linearGradient>
+
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <clipPath id="clip">
+      <rect width="1200" height="250" rx="20" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clip)">
+    <rect width="1200" height="250" fill="url(#cwBg)" />
+    <rect width="1200" height="250" fill="url(#cwGlow1)" />
+    <rect width="1200" height="250" fill="url(#cwGlow2)" />
+
+    <!-- Subtle sky mist clouds in background -->
+    <g fill="#bae6fd" opacity="0.07">
+      <ellipse cx="140" cy="212" rx="150" ry="38" />
+      <ellipse cx="440" cy="222" rx="180" ry="42" />
+      <ellipse cx="780" cy="216" rx="190" ry="40" />
+      <ellipse cx="1070" cy="214" rx="160" ry="42" />
+    </g>
+
+    <!-- Title -->
+    <text x="600" y="34" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#7dd3fc" letter-spacing="2.4">THE 3D CLOUD UNIVERSE  //  HOW I BUILD</text>
+
+    <!-- Animated glowing data connectors between islands -->
+    <path d="M 190 128 Q 330 82 465 128" fill="none" stroke="url(#beam)" stroke-width="2" stroke-dasharray="7 7">
+      <animate attributeName="stroke-dashoffset" values="28;0" dur="1.8s" repeatCount="indefinite" />
+    </path>
+    <path d="M 465 128 Q 600 174 735 128" fill="none" stroke="url(#beam)" stroke-width="2" stroke-dasharray="7 7">
+      <animate attributeName="stroke-dashoffset" values="28;0" dur="1.8s" repeatCount="indefinite" />
+    </path>
+    <path d="M 735 128 Q 870 82 1010 128" fill="none" stroke="url(#beam)" stroke-width="2" stroke-dasharray="7 7">
+      <animate attributeName="stroke-dashoffset" values="28;0" dur="1.8s" repeatCount="indefinite" />
+    </path>
+
+    <!-- Island 1: AI/ML & CV -->
+    <g transform="translate(185, 134)">
+      <animateTransform attributeName="transform" type="translate" values="185,134; 185,123; 185,134" dur="3.8s" repeatCount="indefinite" />
+      <!-- Cloud cushion -->
+      <ellipse cx="0" cy="48" rx="74" ry="18" fill="#38bdf8" opacity="0.2" filter="url(#glow)" />
+      <!-- Isometric 3D Slab -->
+      <polygon points="0,-38 82,0 0,38 -82,0" fill="url(#islandTop1)" stroke="#f0f9ff" stroke-width="1" stroke-opacity="0.7" />
+      <polygon points="-82,0 0,38 0,56 -82,18" fill="#0284c7" />
+      <polygon points="82,0 0,38 0,56 82,18" fill="#1e3a8a" />
+      <!-- Floating mini cloud icon above -->
+      <path d="M-20,-52 C-20,-61 -12,-67 -3,-66 C1,-73 12,-74 17,-67 C25,-66 29,-59 25,-52 Z" fill="#f0f9ff" opacity="0.92" />
+      <text x="0" y="2" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="800" fill="#082f49">AI / ML &amp; CV</text>
+      <text x="0" y="18" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="10.5" font-weight="600" fill="#0c4a6e">Posey · OpenCV · AR</text>
+    </g>
+
+    <!-- Island 2: Cloud & Full-Stack -->
+    <g transform="translate(462, 134)">
+      <animateTransform attributeName="transform" type="translate" values="462,126; 462,138; 462,126" dur="4.2s" repeatCount="indefinite" />
+      <ellipse cx="0" cy="48" rx="74" ry="18" fill="#818cf8" opacity="0.22" filter="url(#glow)" />
+      <polygon points="0,-38 82,0 0,38 -82,0" fill="url(#islandTop2)" stroke="#f5f3ff" stroke-width="1" stroke-opacity="0.7" />
+      <polygon points="-82,0 0,38 0,56 -82,18" fill="#6366f1" />
+      <polygon points="82,0 0,38 0,56 82,18" fill="#312e81" />
+      <path d="M-20,-52 C-20,-61 -12,-67 -3,-66 C1,-73 12,-74 17,-67 C25,-66 29,-59 25,-52 Z" fill="#ede9fe" opacity="0.92" />
+      <text x="0" y="2" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="800" fill="#1e1b4b">CLOUD &amp; WEB</text>
+      <text x="0" y="18" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="10.5" font-weight="600" fill="#312e81">React · FastAPI · Vercel</text>
+    </g>
+
+    <!-- Island 3: 3D Web & Creative -->
+    <g transform="translate(738, 134)">
+      <animateTransform attributeName="transform" type="translate" values="738,136; 738,124; 738,136" dur="3.6s" repeatCount="indefinite" />
+      <ellipse cx="0" cy="48" rx="74" ry="18" fill="#34d399" opacity="0.2" filter="url(#glow)" />
+      <polygon points="0,-38 82,0 0,38 -82,0" fill="url(#islandTop3)" stroke="#ecfdf5" stroke-width="1" stroke-opacity="0.7" />
+      <polygon points="-82,0 0,38 0,56 -82,18" fill="#059669" />
+      <polygon points="82,0 0,38 0,56 82,18" fill="#064e3b" />
+      <path d="M-20,-52 C-20,-61 -12,-67 -3,-66 C1,-73 12,-74 17,-67 C25,-66 29,-59 25,-52 Z" fill="#ecfdf5" opacity="0.92" />
+      <text x="0" y="2" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="800" fill="#022c22">3D WEB &amp; LAB</text>
+      <text x="0" y="18" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="10.5" font-weight="600" fill="#065f46">Three.js · GSAP · WebGL</text>
+    </g>
+
+    <!-- Island 4: Product & Growth -->
+    <g transform="translate(1015, 134)">
+      <animateTransform attributeName="transform" type="translate" values="1015,126; 1015,138; 1015,126" dur="4.4s" repeatCount="indefinite" />
+      <ellipse cx="0" cy="48" rx="74" ry="18" fill="#38bdf8" opacity="0.22" filter="url(#glow)" />
+      <polygon points="0,-38 82,0 0,38 -82,0" fill="url(#islandTop4)" stroke="#fffbeb" stroke-width="1" stroke-opacity="0.7" />
+      <polygon points="-82,0 0,38 0,56 -82,18" fill="#0284c7" />
+      <polygon points="82,0 0,38 0,56 82,18" fill="#3730a3" />
+      <path d="M-20,-52 C-20,-61 -12,-67 -3,-66 C1,-73 12,-74 17,-67 C25,-66 29,-59 25,-52 Z" fill="#ffffff" opacity="0.92" />
+      <text x="0" y="2" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#082f49">SHIP &amp; GROW</text>
+      <text x="0" y="18" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="10.5" font-weight="600" fill="#1e3a8a">Product · Marketing · UX</text>
+    </g>
+
+    <!-- Frame border -->
+    <rect x="1" y="1" width="1198" height="248" rx="20" fill="none" stroke="#7dd3fc" stroke-width="1" stroke-opacity="0.24" />
+  </g>
+</svg>
